@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Qui est l'espion ? — Édition biblique</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b1020"><title>Qui est l'espion ? — Édition biblique</title>
 <style>
 :root{--bg:#0b1020;--panel:#151e35;--panel2:#1d2946;--gold:#f3c969;--ink:#f7f5ef;--muted:#aab5cc;--blue:#6ca9ff;--red:#ff7777;--green:#73d6a0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3155 0,#0b1020 58%);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -19,7 +20,13 @@ input{min-width:0}label{display:block;color:var(--muted);font-size:14px;margin:1
 footer{text-align:center;color:#8f9bb2;font-size:12px;padding:15px}
 @media(max-width:520px){.panel{padding:15px}.row button{flex:1}}
 </style></head>
-<body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script><body>
 <header><div class="mark">📖</div><h1>QUI EST L'ESPION ?</h1><p id="subtitle">Édition biblique · Le jeu des mots secrets</p></header>
 <main>
 <section class="panel" id="setup">
