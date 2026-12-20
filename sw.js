@@ -1,11 +1,13 @@
-const CACHE_NAME = "imposteur-biblique-v1";
+
+const CACHE_NAME = "imposteur-biblique-v2";
 const BASE_URL = new URL("./", self.location.href);
+
 const APP_FILES = [
   new URL("./", BASE_URL).href,
   new URL("index.html", BASE_URL).href,
   new URL("manifest.webmanifest", BASE_URL).href,
-  new URL("icons/icon-192.png", BASE_URL).href,
-  new URL("icons/icon-512.png", BASE_URL).href
+  new URL("icône-192.png", BASE_URL).href,
+  new URL("icône-512.png", BASE_URL).href
 ];
 
 self.addEventListener("install", (event) => {
@@ -19,7 +21,10 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys.filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -32,20 +37,29 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request).then((response) => {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(new URL("index.html", BASE_URL).href, copy));
+        caches.open(CACHE_NAME).then((cache) =>
+          cache.put(new URL("index.html", BASE_URL).href, copy)
+        );
         return response;
-      }).catch(() => caches.match(new URL("index.html", BASE_URL).href))
+      }).catch(() =>
+        caches.match(new URL("index.html", BASE_URL).href)
+      )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-      if (response.ok && new URL(request.url).origin === self.location.origin) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-      }
-      return response;
-    }))
+    caches.match(request).then((cached) =>
+      cached || fetch(request).then((response) => {
+        if (response.ok &&
+            new URL(request.url).origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) =>
+            cache.put(request, copy)
+          );
+        }
+        return response;
+      })
+    )
   );
 });
