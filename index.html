@@ -107,7 +107,6 @@ $("timerReset").onclick=()=>{clearInterval(tick);tick=null;seconds=+$("timer").v
 $("addPlayer").onclick=()=>addPlayer();for(let i=0;i<4;i++)addPlayer(["Joueur 1","Joueur 2","Joueur 3","Joueur 4"][i]);renderThemes();setLang();
 $("start").onclick=startGame;
 </script><script>
-if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js");
   });
