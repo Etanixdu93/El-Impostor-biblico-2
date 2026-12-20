@@ -1,19 +1,17 @@
-
-const CACHE_NAME = "imposteur-biblique-v2";
-const BASE_URL = new URL("./", self.location.href);
+const CACHE_NAME = "imposteur-biblique-v3";
 
 const APP_FILES = [
-  new URL("./", BASE_URL).href,
-  new URL("index.html", BASE_URL).href,
-  new URL("manifest.webmanifest", BASE_URL).href,
-  new URL("icône-192.png", BASE_URL).href,
-  new URL("icône-512.png", BASE_URL).href
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_FILES))
+      .then(cache => cache.addAll(APP_FILES))
       .then(() => self.skipWaiting())
   );
 });
@@ -21,9 +19,10 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key.startsWith("imposteur-biblique-") && key !== CACHE_NAME)
+          .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -31,35 +30,32 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
+
   if (request.method !== "GET") return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) =>
-          cache.put(new URL("index.html", BASE_URL).href, copy)
-        );
-        return response;
-      }).catch(() =>
-        caches.match(new URL("index.html", BASE_URL).href)
-      )
-    );
-    return;
-  }
+  const url = new URL(request.url);
+
+  if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(request).then((cached) =>
-      cached || fetch(request).then((response) => {
-        if (response.ok &&
-            new URL(request.url).origin === self.location.origin) {
+    caches.match(request).then(cached => {
+      if (cached) return cached;
+
+      return fetch(request).then(response => {
+        if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) =>
-            cache.put(request, copy)
-          );
+          caches.open(CACHE_NAME)
+            .then(cache => cache.put(request, copy));
         }
+
         return response;
-      })
-    )
+      }).catch(() => {
+        if (request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+
+        throw new Error("Ressource indisponible hors connexion");
+      });
+    })
   );
 });
